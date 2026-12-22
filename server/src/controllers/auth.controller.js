@@ -4,17 +4,12 @@ import OTP from "../models/otp.model.js";
 import RepositoryModel from "../models/githubRepository.model.js";
 import Conversation from "../models/conversations.model.js";
 import GithubConnection from "../models/githubConnection.model.js";
-
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import axios from "axios";
-
 import config from "../config/config.js";
-
 import cloudinaryUpload from "../service/cloudinaryUpload.js";
 import { createSession } from "../utils/createSession.js";
-import { generateHtmlForOtp, generateOTP } from "../utils/generateOTP.js";
-import { sendMail } from "../service/email.service.js";
 import { symmetricEncryption } from "../utils/encryption.js";
 import redisClient from "../config/redisClient.js";
 
@@ -171,54 +166,6 @@ export const me = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Server error while generating access token",
-    });
-  }
-};
-
-export const otpVerify = async (req, res) => {
-  try {
-    const { uid } = req.firebaseUser;
-    const { otp } = req.body;
-    const user = await User.findOne({ firebaseuid: uid });
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-    const otpDoc = await OTP.findOne({
-      $and: [{ userId: user._id }, { isUsed: false }],
-    });
-    if (!otpDoc) {
-      return res.status(400).json({
-        success: false,
-        message: "No OTP to verify",
-      });
-    }
-
-    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
-    const isValidOTP = otpHash === otpDoc.otpHash;
-    if (!isValidOTP) {
-      return res.status(400).json({
-        success: false,
-        message: "Incorrect OTP",
-      });
-    }
-
-    otpDoc.isUsed = true;
-    await otpDoc.save();
-
-    user.isVerified = true;
-    await user.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "User email verified",
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Server error",
     });
   }
 };

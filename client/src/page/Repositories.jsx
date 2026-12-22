@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
-
 import toast from "react-hot-toast";
-
 import { motion } from "motion/react";
-
 import {
   FaGithub,
   FaSearch,
@@ -13,23 +10,27 @@ import {
   FaArrowRight,
   FaTimes,
 } from "react-icons/fa";
-
-import { useNavigate, useParams } from "react-router";
-
+import { useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "../context/AuthContext";
-
 import { GlobalLoader, InlineLoader } from "../components/Loaders";
-
 import { useGithub } from "../context/GitHubContext";
-
 import { config } from "../config/config";
-import { BiLoaderCircle } from "react-icons/bi";
+
+const githubErrors = {
+  github_already_connected: "GitHub account already connected",
+  missing_refresh_token: "Token not found. GitHub was not connected.",
+  token_failed: "Invalid token. GitHub was not connected.",
+  missing_code: "Authorization code is missing.",
+  invalid_user: "Invalid user.",
+  user_not_logged_in: "Please login first.",
+};
 
 const Repositories = () => {
   const navigate = useNavigate();
-
-  const { user, token } = useAuth();
-
+  const [selectedRepositoryId, setSelectedRepositoryId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuth();
   const {
     getAllRepositories,
     repositoryImport,
@@ -38,49 +39,24 @@ const Repositories = () => {
     repositories,
     selectedRepository,
   } = useGithub();
-  const [selectedRepositoryId, setSelectedRepositoryId] = useState(null);
 
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const redirectUri = `${config.BACKEND_URL}/api/auth/github-auth`;
-
-  // Connect GitHub
   const handleGithubConnect = () => {
-    window.location.href =
-      `https://github.com/login/oauth/authorize?` +
-      `scope=user:email+offline_access&` +
-      `client_id=${config.GITHUB_CLIENT_ID}&` +
-      `redirect_uri=${redirectUri}`;
+    const redirectUri = encodeURIComponent(`${config.BACKEND_URL}/api/auth/github-auth`);
+
+    window.location.href = `https://github.com/login/oauth/authorize?client_id=${config.GITHUB_CLIENT_ID}&redirect_uri=${redirectUri}&scope=user:email+offline_access`;
   };
 
   // Handle GitHub OAuth errors
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-
-    const reason = params.get("reason");
-
+    const reason = searchParams.get("reason");
     if (!reason) return;
 
-    const errorMessages = {
-      github_already_connected: "GitHub account already connected",
-
-      missing_refresh_token: "Token not found. GitHub was not connected.",
-
-      token_failed: "Invalid token. GitHub was not connected.",
-
-      missing_code: "Authorization code is missing.",
-
-      invalid_user: "Invalid user.",
-
-      user_not_logged_in: "Please login first.",
-    };
-
-    toast.error(errorMessages[reason] || "Something went wrong on the server.");
-
-    navigate("/repositories", {
-      replace: true,
+    toast.error(githubErrors[reason] || "Something went wrong on the server.", {
+      id: reason,
     });
-  }, [navigate]);
+
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   // Fetch repositories
   useEffect(() => {
@@ -329,11 +305,10 @@ const Repositories = () => {
                               handleRepositoryImport(repo);
                             }
                           }}
-                          className={`flex w-full shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-medium text-norway-50 transition-colors sm:w-auto  ${
-                            selectedRepositoryId === repo.id
-                              ? "bg-hunter-green-300 disabled:cursor-progress hover:bg-hunter-green-300"
-                              : "bg-hunter-green-700"
-                          }`}
+                          className={`flex w-full shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-medium text-norway-50 transition-colors sm:w-auto  ${selectedRepositoryId === repo.id
+                            ? "bg-hunter-green-300 disabled:cursor-progress hover:bg-hunter-green-300"
+                            : "bg-hunter-green-700"
+                            }`}
                           disabled={isImportingRepository}
                         >
                           Select

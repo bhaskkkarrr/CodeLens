@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { createContext } from "react";
 
-import { signInWithPopup, signInWithRedirect } from "firebase/auth";
+import { fetchSignInMethodsForEmail, GithubAuthProvider, GoogleAuthProvider, linkWithCredential, signInWithPopup, signInWithRedirect } from "firebase/auth";
 import {
   auth,
   githubAuthProvider,
@@ -18,13 +18,24 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isDisconnecting, setIsDisconnecting] = useState(false);
+  const [pendingCredential, setPendingCredential] = useState(null)
   const [gettingMe, isGettingMe] = useState(true);
   const [loggingOut, isLoggingOut] = useState(false);
+
+  function tokenAndUser(data) {
+    setToken(data.token);
+    setUser(data.user);
+  }
 
   const googleSubmit = async () => {
     try {
       setIsAuthenticating(true);
-      await signInWithPopup(auth, googleAuthProvider);
+      const res = await signInWithPopup(auth, googleAuthProvider);
+      if (pendingCredential) {
+        await linkWithCredential(res.user, pendingCredential)
+        toast.success("Both accounts linked!!")
+      }
+      setPendingCredential(null)
       const idToken = await auth.currentUser.getIdToken();
       console.log("Current User", idToken);
 
@@ -42,10 +53,11 @@ export const AuthProvider = ({ children }) => {
       if (error.code === 'auth/popup-closed-by-user') {
         return { success: false };
       } else if (error.code === "auth/account-exists-with-different-credential") {
+        setPendingCredential(GoogleAuthProvider.credentialFromError(error))
         toast.error(
-          "Use your original sign in method to sign in and try again",
+          "An account already exists. Please sign in with Github to connect Google",
           {
-            duration: 3000,
+            duration: 5000,
           },
         );
       } else {
@@ -64,7 +76,12 @@ export const AuthProvider = ({ children }) => {
   const gitHubSubmit = async () => {
     try {
       setIsAuthenticating(true);
-      await signInWithPopup(auth, githubAuthProvider);
+      const res = await signInWithPopup(auth, githubAuthProvider);
+      if (pendingCredential) {
+        await linkWithCredential(res.user, pendingCredential)
+        toast.success("Both accounts linked!!")
+      }
+      setPendingCredential(null)
       const idToken = await auth.currentUser.getIdToken();
 
       const gitResponse = await axiosInstance.post(
@@ -79,14 +96,14 @@ export const AuthProvider = ({ children }) => {
       return { success: true };
 
     } catch (error) {
-      console.log(error);
       if (error.code === 'auth/popup-closed-by-user') {
         return { success: false };
       } else if (error.code === "auth/account-exists-with-different-credential") {
+        setPendingCredential(GithubAuthProvider.credentialFromError(error))
         toast.error(
-          "Use your original sign in method to sign in and try again",
+          "An account already exists. Please sign in with Google to connect GitHub.",
           {
-            duration: 7000,
+            duration: 5000,
           },
         );
       } else {
@@ -155,7 +172,7 @@ export const AuthProvider = ({ children }) => {
       if (res.data.success) {
         setToken(null);
         setUser(null);
-        navigate("/home");
+        navigate("/");
         toast.success("Logged out successfully");
       }
     } catch (error) {
@@ -183,7 +200,7 @@ export const AuthProvider = ({ children }) => {
         setToken(null);
         setUser(null);
 
-        navigate("/home");
+        navigate("/");
         toast.success("Account deleted successfully");
       }
     } catch (error) {

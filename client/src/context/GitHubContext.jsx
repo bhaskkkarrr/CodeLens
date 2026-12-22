@@ -5,6 +5,8 @@ import toast from "react-hot-toast";
 import { axiosInstance } from "../services/axiosInstance";
 import { useAuth } from "./AuthContext";
 import { useNavigate } from "react-router";
+import { GithubAuthProvider, signInWithPopup } from "firebase/auth";
+import { auth, githubAuthProvider } from "../services/firebaseAuth";
 export const GithubContext = createContext();
 export const GithubProvider = ({ children }) => {
   const { token } = useAuth();
@@ -13,6 +15,8 @@ export const GithubProvider = ({ children }) => {
   const [selectedRepository, setSelectedRepository] = useState(null);
   const [repositories, setRepositories] = useState(null);
   const navigate = useNavigate();
+
+
   const getAllRepositories = async () => {
     try {
       const res = await axiosInstance.get("/api/git/repositories", {
