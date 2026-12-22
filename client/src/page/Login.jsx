@@ -1,29 +1,13 @@
-import { useState } from "react";
-import { useForm } from "react-hook-form";
 import { motion } from "motion/react";
-import { IoEyeOffSharp } from "react-icons/io5";
-import { IoEye } from "react-icons/io5";
 import { FaGithub } from "react-icons/fa6";
 import { FcGoogle } from "react-icons/fc";
 import { useAuth } from "../context/AuthContext";
-import toast from "react-hot-toast";
 import { useNavigate } from "react-router";
-import { FullScreenLoader } from "../components/Loaders";
+import { InlineLoader } from "../components/Loaders";
 
 const Login = () => {
-  const [isLoginState, setIsLoginState] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const {
-    googleSubmit,
-    gitHubSubmit,
-    emailRegisterSubmit,
-    emailLoginSubmit,
-    isAuthenticating,
-  } = useAuth();
+  const { googleSubmit, gitHubSubmit, isAuthenticating } = useAuth();
   const navigate = useNavigate();
-  const { register, handleSubmit } = useForm();
 
   const handleGoogleSubmit = async () => {
     const res = await googleSubmit();
@@ -39,369 +23,85 @@ const Login = () => {
     }
   };
 
-  const handleEmailLoginSubmit = async ({ email, password }) => {
-    const res = await emailLoginSubmit(email, password);
-    if (res.success) {
-      navigate("/repositories");
-    }
-  };
-
-  const handleEmailRegisterSubmit = async ({
-    email,
-    password,
-    confirmPassword,
-    username,
-  }) => {
-    if (password !== confirmPassword) {
-      return toast.error("Passwords doesn't match");
-    }
-    const res = await emailRegisterSubmit(email, password, username);
-    if (res.success) {
-      navigate("/verify-otp");
-    }
-  };
-
   return (
     <>
-      {isAuthenticating ? (
-        <FullScreenLoader />
-      ) : (
-        <motion.main
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6 }}
-          className="max-w-4xl flex items-center justify-center my-5 md:my-0 mx-auto min-h-screen p-4 md:p-8 "
-        >
-          <div className="grid items-center gap--10 bg-norway-200 shadow-lg shadow-norway-100/30 rounded-lg overflow-hidden md:grid-cols-3">
-            <div className="md:flex flex-col hidden justify-center space-y-6 min-h-full bg-linear-to-r from-hunter-green-600 to-hunter-green-700 p-6 max-md:order-1 md:space-y-16">
-              <div>
-                <h2 className="text-white text-lg font-semibold font-mono dark:text-slate-50">
-                  CodeLens
-                </h2>
-                <p className="text-sm text-slate-400 mt-4 leading-relaxed">
-                  Connect.Analyse.Ask
-                </p>
-              </div>
-              <div>
-                <h2 className="text-white text-lg font-medium dark:text-slate-50">
-                  Simple & Secure Authentication
-                </h2>
-                <p className="text-sm text-slate-400 mt-4 leading-relaxed">
-                  Our authentication process is designed to be straightforward
-                  and secure. We prioritize your privacy and data security.
-                </p>
-              </div>
-              {isLoginState ? (
-                <div className="mt-6 text-norway-50 text-sm text-center">
-                  Getting Started?
-                  <div
-                    className="text-hunter-green-50 cursor-pointer underline ml-1 font-medium rounded"
-                    onClick={() => setIsLoginState(false)}
-                  >
-                    SignUp here
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-6 text-norway-50 text-sm text-center">
-                  Already have an account?
-                  <div
-                    className="text-hunter-green-50 cursor-pointer underline ml-1 font-medium rounded"
-                    onClick={() => setIsLoginState(true)}
-                  >
-                    Login here
-                  </div>
-                </div>
-              )}
+      <motion.main
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6 }}
+        className="min-h-screen flex items-center justify-center p-4 md:p-8"
+      >
+        <div className="w-full max-w-4xl grid md:grid-cols-5 bg-norway-200 rounded-2xl overflow-hidden">
+          {/* Left panel */}
+          <div className="md:col-span-2 flex flex-col justify-between gap-8 bg-hunter-green-800 p-6 md:p-8">
+            <div>
+              <h2 className="text-xl font-semibold font-mono text-white">
+                CodeLens
+              </h2>
+              <p className="text-sm text-norway-300 mt-1">
+                Connect. Analyse. Ask.
+              </p>
             </div>
 
-            <div className="w-full py-6 px-6 max-w-lg mx-auto md:col-span-2 md:px-14">
-              {isLoginState ? (
-                <motion.div
-                  key="login"
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{
-                    opacity: 1,
-                    y: 0,
-                    transition: {
-                      duration: 0.9,
-                    },
-                  }}
-                >
-                  <div className="mb-10">
-                    <h1 className="text-hunter-green-800 text-center text-2xl font-bold">
-                      Login to your account
-                    </h1>
-                  </div>
-                  <form
-                    className="space-y-6"
-                    onSubmit={handleSubmit((body) =>
-                      handleEmailLoginSubmit(body),
-                    )}
-                  >
-                    {/* Email */}
-                    <div className="">
-                      <label
-                        htmlFor="email"
-                        className="mb-2 text-slate-900 font-medium text-sm inline-block dark:text-slate-50"
-                      >
-                        Email
-                      </label>
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="john@readymadeui.com"
-                        required
-                        className="px-3 py-2.5 text-sm w-full text-hunter-green-800 rounded-xl bg-white outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-hunter-green-600"
-                        {...register("email", { required: true })}
-                      />
-                    </div>
-
-                    {/* PASSWORD */}
-                    <div className="">
-                      <label
-                        htmlFor="password"
-                        className="mb-2 text-slate-900 font-medium text-sm inline-block dark:text-slate-50"
-                      >
-                        Password
-                      </label>
-                      <div className="flex justify-between px-5 py-2.5 rounded-xl items-center bg-white w-full">
-                        <input
-                          type={showPassword ? "text" : "password"}
-                          id="password"
-                          name="password"
-                          placeholder=". . . . . ."
-                          required
-                          className=" text-sm w-full text-slate-900 outline-none "
-                          {...register("password", { required: true })}
-                        />
-                        <div
-                          className="text-norway-500 cursor-pointer transition-all duration-300"
-                          onClick={() => {
-                            if (showPassword) {
-                              setShowPassword(false);
-                            } else {
-                              setShowPassword(true);
-                            }
-                          }}
-                        >
-                          {showPassword ? (
-                            <IoEyeOffSharp size={20} />
-                          ) : (
-                            <IoEye size={20} />
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.95 }}
-                      type="submit"
-                      className="w-full py-2 px-3.5 text-sm rounded-xl font-semibold cursor-pointer tracking-wide text-white border border-hunter-green-600 bg-linear-to-r from-hunter-green-400 to-hunter-green-500"
-                    >
-                      Login
-                    </motion.button>
-                  </form>
-
-                  <div className="mt-6 block md:hidden text-hunter-green-700 text-sm text-center">
-                    Getting Started?
-                    <div
-                      className="text-hunter-green-800 cursor-pointer underline ml-1 font-medium rounded"
-                      onClick={() => setIsLoginState(false)}
-                    >
-                      SignUp here
-                    </div>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="signup"
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{
-                    opacity: 1,
-                    y: 0,
-                    transition: {
-                      duration: 0.9,
-                    },
-                  }}
-                >
-                  <div className="mb-10">
-                    <h1 className="text-hunter-green-800 text-center text-2xl font-bold">
-                      Create an account
-                    </h1>
-                  </div>
-                  <form
-                    className="space-y-6"
-                    onSubmit={handleSubmit((body) =>
-                      handleEmailRegisterSubmit(body),
-                    )}
-                  >
-                    {/* Email */}
-                    <div className="">
-                      <label
-                        htmlFor="email"
-                        className="mb-2 text-slate-900 font-medium text-sm inline-block dark:text-slate-50"
-                      >
-                        Email
-                      </label>
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="john@readymadeui.com"
-                        required
-                        className="px-3 py-2.5 text-sm text-hunter-green-800 rounded-xl bg-white w-full outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-hunter-green-600"
-                        {...register("email", { required: true })}
-                      />
-                    </div>
-
-                    {/* Username */}
-                    <div className="">
-                      <label
-                        htmlFor="username"
-                        className="mb-2 text-slate-900 font-medium text-sm inline-block dark:text-slate-50"
-                      >
-                        Username
-                      </label>
-                      <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        placeholder="John Doe"
-                        required
-                        className="px-3 py-2.5 text-sm text-hunter-green-800 rounded-xl bg-white w-full outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-hunter-green-600"
-                        {...register("username", { required: true })}
-                      />
-                    </div>
-
-                    {/* PASSWORD */}
-                    <div className="">
-                      <label
-                        htmlFor="password"
-                        className="mb-2 text-slate-900 font-medium text-sm inline-block dark:text-slate-50"
-                      >
-                        Password
-                      </label>
-                      <div className="flex justify-between px-5 py-2.5 rounded-xl items-center bg-white w-full">
-                        <input
-                          type={showPassword ? "text" : "password"}
-                          id="password"
-                          name="password"
-                          placeholder=". . . . . ."
-                          required
-                          className=" text-sm text-slate-900 outline-none "
-                          {...register("password", { required: true })}
-                        />
-                        <div
-                          className="text-norway-500 cursor-pointer transition-all duration-300"
-                          onClick={() => {
-                            if (showPassword) {
-                              setShowPassword(false);
-                            } else {
-                              setShowPassword(true);
-                            }
-                          }}
-                        >
-                          {showPassword ? (
-                            <IoEyeOffSharp size={20} />
-                          ) : (
-                            <IoEye size={20} />
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* CONFIRM PASSWORD */}
-                    <div className="">
-                      <label
-                        htmlFor="confirm-password"
-                        className="mb-2 text-slate-900 font-medium text-sm inline-block dark:text-slate-50"
-                      >
-                        Confirm password
-                      </label>
-                      <div className="flex justify-between px-5 py-2.5 rounded-xl items-center bg-white w-full">
-                        <input
-                          type={showConfirmPassword ? "text" : "password"}
-                          id="confirm-password"
-                          name="confirm-password"
-                          placeholder=". . . . . ."
-                          required
-                          className="text-sm text-hunter-green-800 outline-none"
-                          {...register("confirmPassword", { required: true })}
-                        />
-                        <div
-                          className="text-norway-500 cursor-pointer transition-all duration-300"
-                          onClick={() => {
-                            if (showConfirmPassword) {
-                              setShowConfirmPassword(false);
-                            } else {
-                              setShowConfirmPassword(true);
-                            }
-                          }}
-                        >
-                          {showConfirmPassword ? (
-                            <IoEyeOffSharp size={20} />
-                          ) : (
-                            <IoEye size={20} />
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.95 }}
-                      type="submit"
-                      className="w-full py-2 px-3.5 text-sm rounded-xl font-semibold cursor-pointer tracking-wide text-white border border-hunter-green-600 bg-linear-to-r from-hunter-green-400 to-hunter-green-500"
-                    >
-                      Create an account
-                    </motion.button>
-                  </form>
-
-                  <div className="mt-6 block md:hidden text-hunter-green-700 text-sm text-center">
-                    Already have an account?
-                    <div
-                      className="text-hunter-green-800 cursor-pointer underline ml-1 font-medium rounded"
-                      onClick={() => setIsLoginState(true)}
-                    >
-                      Login here
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-              <div className="">
-                <div className=" my-2 text-center">
-                  <span className="  px-3 text-norway-400">
-                    ----- Or continue with -----
-                  </span>
-                </div>
-                <div className="flex justify-center items-center gap-5">
-                  <motion.button
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.85 }}
-                    type="button"
-                    className="flex p-2 items-center justify-center gap-2 rounded-xl bg-hunter-green-800 text-gray-300 hover:bg-gray-900"
-                    onClick={() => handleGitHubSubmit()}
-                  >
-                    <FaGithub />
-                  </motion.button>
-
-                  <motion.button
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.85 }}
-                    type="button"
-                    className=" flex p-2 cursor-pointer items-center justify-center gap-2 rounded-xl bg-hunter-green-800 text-gray-300 hover:bg-gray-900"
-                    onClick={() => handleGoogleSubmit()}
-                  >
-                    <FcGoogle />
-                  </motion.button>
-                </div>
-              </div>
+            <div className="hidden md:block">
+              <h3 className="text-2xl font-semibold text-white leading-snug">
+                Simple and secure sign in
+              </h3>
+              <p className="text-sm text-norway-200 mt-3 leading-relaxed">
+                Use your GitHub or Google account. There is no new password to
+                remember.
+              </p>
             </div>
+
+            <p className="hidden md:block text-xs text-norway-300">
+              We care about your privacy and data security.
+            </p>
           </div>
-        </motion.main>
-      )}
+
+          {/* Right panel */}
+          <div className="md:col-span-3 flex flex-col justify-center px-6 py-10 md:px-12 md:py-20">
+            <h1 className="text-2xl md:text-3xl font-semibold text-hunter-green-900">
+              Welcome to CodeLens !!
+            </h1>
+            <p className="text-sm text-hunter-green-600 mt-2 leading-relaxed">
+              CodeLens scans your repository for bugs, security risks and
+              quality issues.
+            </p>
+
+            <div className="flex flex-col gap-3 mt-8">
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={handleGitHubSubmit}
+                className="w-full flex items-center justify-center gap-3 py-3 rounded-lg bg-hunter-green-700 text-white font-medium hover:bg-hunter-green-900 cursor-pointer"
+              >
+                {isAuthenticating ? <InlineLoader theme={'dark'} /> : <><FaGithub size={22} />
+                  Continue with GitHub
+                </>}
+
+              </motion.button>
+
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={handleGoogleSubmit}
+                className="w-full flex items-center justify-center gap-3 py-3 rounded-lg border border-norway-300 text-hunter-green-800 font-medium hover:bg-norway-800/20 cursor-pointer"
+              >
+
+                {isAuthenticating ? <InlineLoader theme={'light'} /> : <><FcGoogle size={22} />
+                  Continue with Google
+                </>}
+              </motion.button>
+            </div>
+
+            <p className="text-sm text-center text-hunter-green-700 mt-8">
+              Secured by  &copy; CodeLens
+            </p>
+          </div>
+        </div>
+      </motion.main>
     </>
   );
 };

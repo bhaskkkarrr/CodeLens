@@ -1,11 +1,7 @@
-import { useContext, useEffect, useLayoutEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { createContext } from "react";
 
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-} from "firebase/auth";
+import { signInWithPopup, signInWithRedirect } from "firebase/auth";
 import {
   auth,
   githubAuthProvider,
@@ -24,6 +20,7 @@ export const AuthProvider = ({ children }) => {
   const [isDisconnecting, setIsDisconnecting] = useState(false);
   const [gettingMe, isGettingMe] = useState(true);
   const [loggingOut, isLoggingOut] = useState(false);
+
   function tokenAndUser(data) {
     setToken(data.token);
     setUser(data.user);
@@ -32,7 +29,6 @@ export const AuthProvider = ({ children }) => {
   const googleSubmit = async () => {
     try {
       setIsAuthenticating(true);
-
       const res = await signInWithPopup(auth, googleAuthProvider);
       const idToken = await auth.currentUser.getIdToken();
       console.log("Current User", idToken);
@@ -48,19 +44,20 @@ export const AuthProvider = ({ children }) => {
       toast.success("Logged in successfully!!");
       return { success: true };
     } catch (error) {
-      console.log(error);
-      if (error.code === "auth/account-exists-with-different-credential") {
+      if (error.code === 'auth/popup-closed-by-user') {
+        return { success: false };
+      } else if (error.code === "auth/account-exists-with-different-credential") {
         toast.error(
           "Use your original sign in method to sign in and try again",
           {
-            duration: 7000,
+            duration: 3000,
           },
         );
       } else {
         toast.error(
           error?.response?.data?.message ||
-            error.message ||
-            "Something went wrong. try again !!",
+          error.message ||
+          "Something went wrong. try again !!",
         );
       }
       return { success: false };
@@ -97,63 +94,10 @@ export const AuthProvider = ({ children }) => {
       } else {
         toast.error(
           error?.response?.data?.message ||
-            error.message ||
-            "Something went wrong. try again !!",
+          error.message ||
+          "Something went wrong. try again !!",
         );
       }
-      return { success: false };
-    } finally {
-      setIsAuthenticating(false);
-    }
-  };
-
-  const emailLoginSubmit = async (email, password) => {
-    try {
-      setIsAuthenticating(true);
-      const res = await signInWithEmailAndPassword(auth, email, password);
-      const idToken = await auth.currentUser.getIdToken();
-      console.log("Current User", idToken);
-      const loginResponse = await axiosInstance.post(
-        "/api/auth/login",
-        {},
-        { headers: { Authorization: `Bearer ${idToken}` } },
-      );
-      toast.success("Login successful!!");
-      tokenAndUser(loginResponse.data);
-      console.log("Res", loginResponse.data);
-      return { success: true };
-    } catch (error) {
-      toast.error(
-        error?.response?.data?.message ||
-          error.message ||
-          "Something went wrong. try again !!",
-      );
-      return { success: false };
-    } finally {
-      setIsAuthenticating(false);
-    }
-  };
-
-  const emailRegisterSubmit = async (email, password, username) => {
-    try {
-      setIsAuthenticating(true);
-      const res = await createUserWithEmailAndPassword(auth, email, password);
-      const idToken = await auth.currentUser.getIdToken();
-      console.log("Current User", idToken);
-      const registerResponse = await axiosInstance.post(
-        "/api/auth/register",
-        { username, password },
-        { headers: { Authorization: `Bearer ${idToken}` } },
-      );
-      toast.success("Sign up successful!! You can now login");
-      console.log("Res", registerResponse.data);
-      return { success: true };
-    } catch (error) {
-      toast.error(
-        error?.response?.data?.message ||
-          error.message ||
-          "Something went wrong. try again !!",
-      );
       return { success: false };
     } finally {
       setIsAuthenticating(false);
@@ -178,8 +122,8 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       toast.error(
         error?.response?.data?.message ||
-          error.message ||
-          "Something went wrong. try again !!",
+        error.message ||
+        "Something went wrong. try again !!",
       );
       return { success: false };
     } finally {
@@ -246,8 +190,8 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       toast.error(
         error.response?.data?.message ||
-          error.response?.message ||
-          "Something went wrong while logging out",
+        error.response?.message ||
+        "Something went wrong while logging out",
       );
     } finally {
       isLoggingOut(false);
@@ -276,7 +220,7 @@ export const AuthProvider = ({ children }) => {
 
       toast.error(
         error.response?.data?.message ||
-          "Something went wrong while deleting account",
+        "Something went wrong while deleting account",
       );
     } finally {
       isLoggingOut(false);
@@ -288,8 +232,6 @@ export const AuthProvider = ({ children }) => {
       value={{
         googleSubmit,
         gitHubSubmit,
-        emailRegisterSubmit,
-        emailLoginSubmit,
         githubDisconnect,
         isAuthenticating,
         isDisconnecting,

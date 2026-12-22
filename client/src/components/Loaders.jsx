@@ -20,9 +20,9 @@ export const GlobalLoader = () => {
   );
 };
 
-export const RepoLoader = () => {
+export const InlineLoader = ({ theme }) => {
   return (
-    <div className="animate-spin duration-200 text-norway-900 ">
+    <div className={`animate-spin duration-200 ${theme == 'dark' ? 'text-white ' : 'text-hunter-green-800'}  `}>
       <BiLoaderAlt size={30} />
     </div>
   );

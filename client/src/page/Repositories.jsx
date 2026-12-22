@@ -18,7 +18,7 @@ import { useNavigate, useParams } from "react-router";
 
 import { useAuth } from "../context/AuthContext";
 
-import { GlobalLoader, RepoLoader } from "../components/Loaders";
+import { GlobalLoader, InlineLoader } from "../components/Loaders";
 
 import { useGithub } from "../context/GitHubContext";
 
@@ -179,7 +179,7 @@ const Repositories = () => {
           </div>
         ) : isGettingRepos ? (
           <div className="flex min-h-[calc(100vh-128px)] items-center justify-center">
-            <RepoLoader />
+            <InlineLoader theme={'light'} />
           </div>
         ) : (
           <div>
