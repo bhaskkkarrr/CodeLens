@@ -21,26 +21,21 @@ export const AuthProvider = ({ children }) => {
   const [gettingMe, isGettingMe] = useState(true);
   const [loggingOut, isLoggingOut] = useState(false);
 
-  function tokenAndUser(data) {
-    setToken(data.token);
-    setUser(data.user);
-  }
-
   const googleSubmit = async () => {
     try {
       setIsAuthenticating(true);
-      const res = await signInWithPopup(auth, googleAuthProvider);
+      await signInWithPopup(auth, googleAuthProvider);
       const idToken = await auth.currentUser.getIdToken();
       console.log("Current User", idToken);
+
       const googleResponse = await axiosInstance.post(
-        "/api/auth/firebase-auth",
+        "/api/auth/authenticate",
         {},
         {
           headers: { Authorization: `Bearer ${idToken}` },
         },
       );
       tokenAndUser(googleResponse.data);
-
       toast.success("Logged in successfully!!");
       return { success: true };
     } catch (error) {
@@ -69,11 +64,11 @@ export const AuthProvider = ({ children }) => {
   const gitHubSubmit = async () => {
     try {
       setIsAuthenticating(true);
-      const res = await signInWithPopup(auth, githubAuthProvider);
+      await signInWithPopup(auth, githubAuthProvider);
       const idToken = await auth.currentUser.getIdToken();
-      console.log("Current User", idToken);
+
       const gitResponse = await axiosInstance.post(
-        "/api/auth/firebase-auth",
+        "/api/auth/authenticate",
         {},
         {
           headers: { Authorization: `Bearer ${idToken}` },
@@ -82,9 +77,12 @@ export const AuthProvider = ({ children }) => {
       tokenAndUser(gitResponse.data);
       toast.success("Logged in successfully!!");
       return { success: true };
+
     } catch (error) {
       console.log(error);
-      if (error.code === "auth/account-exists-with-different-credential") {
+      if (error.code === 'auth/popup-closed-by-user') {
+        return { success: false };
+      } else if (error.code === "auth/account-exists-with-different-credential") {
         toast.error(
           "Use your original sign in method to sign in and try again",
           {
@@ -98,33 +96,6 @@ export const AuthProvider = ({ children }) => {
           "Something went wrong. try again !!",
         );
       }
-      return { success: false };
-    } finally {
-      setIsAuthenticating(false);
-    }
-  };
-
-  const verifyOTP = async (otp) => {
-    try {
-      setIsAuthenticating(true);
-      const idToken = await auth.currentUser.getIdToken();
-      console.log("idToken", idToken);
-      const res = await axiosInstance.post(
-        "/api/auth/verify-otp",
-        { otp },
-        {
-          headers: {
-            Authorization: `Bearer ${idToken}`,
-          },
-        },
-      );
-      console.log(res.data);
-    } catch (error) {
-      toast.error(
-        error?.response?.data?.message ||
-        error.message ||
-        "Something went wrong. try again !!",
-      );
       return { success: false };
     } finally {
       setIsAuthenticating(false);
@@ -235,7 +206,6 @@ export const AuthProvider = ({ children }) => {
         githubDisconnect,
         isAuthenticating,
         isDisconnecting,
-        verifyOTP,
         token,
         user,
         logout,
