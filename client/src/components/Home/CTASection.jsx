@@ -1,6 +1,8 @@
 import { FaArrowRightLong } from "react-icons/fa6";
 import { motion } from "motion/react";
+import { useNavigate } from "react-router";
 const CTASection = () => {
+  const navigate = useNavigate()
   return (
     <motion.section
       initial={{ opacity: 0, y: 20 }}
@@ -24,6 +26,7 @@ const CTASection = () => {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.99 }}
           className="mt-7 inline-flex items-center gap-2 rounded-lg bg-norway-300 px-6 py-3 text-sm font-medium text-hunter-green-950 hover:bg-norway-400 transition-colors"
+          onClick={() => navigate('/auth')}
         >
           Get started
           <FaArrowRightLong size={16} />

@@ -25,7 +25,7 @@ const App = () => {
         {/* Home */}
         <Route element={<HomeBackground />}>
           <Route
-            path="/home"
+            path="/"
             element={token ? <Navigate to="/repositories" replace /> : <Home />}
           />
 

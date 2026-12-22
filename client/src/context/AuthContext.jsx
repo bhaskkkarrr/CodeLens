@@ -240,7 +240,7 @@ export const AuthProvider = ({ children }) => {
       if (res.data.success) {
         setToken(null);
         setUser(null);
-        navigate("/repositories");
+        navigate("/home");
         toast.success("Logged out successfully");
       }
     } catch (error) {

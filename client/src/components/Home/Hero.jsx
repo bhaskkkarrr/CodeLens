@@ -1,7 +1,9 @@
 import { HiSparkles } from "react-icons/hi2";
 import { FaGithub } from "react-icons/fa";
 import { motion } from "motion/react";
+import { useNavigate } from "react-router";
 const Hero = () => {
+  const navigate = useNavigate()
   return (
     <section className="max-w-6xl mx-auto px-6 py-10">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
@@ -32,6 +34,7 @@ const Hero = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.99 }}
               className="inline-flex items-center gap-2 rounded-lg bg-norway-300 px-5 py-3 text-sm font-medium text-hunter-green-950 hover:bg-norway-400 transition-colors"
+              onClick={() => navigate("/auth")}
             >
               Connect a repository
               <FaGithub size={16} />
@@ -41,7 +44,7 @@ const Hero = () => {
 
         {/* Editor window mock — signature element */}
         <motion.div
-          whileHover={{ scale: 1.05}}
+          whileHover={{ scale: 1.05 }}
           className="rounded-xl typewriter border border-hunter-green-800 bg-hunter-green-900/60 shadow-2xl shadow-hunter-green-950/40 overflow-hidden"
         >
           {/* tab bar */}

@@ -69,6 +69,7 @@ def get_answer(query,repo_id,user_id):
 
   print("Question",query)
 
+  
   retriever = get_retriever(repo_id,user_id)
   llm = get_llm()
   structured_llm = llm.with_structured_output(AI_Response_Structure)
@@ -78,7 +79,7 @@ def get_answer(query,repo_id,user_id):
       "success":False,
       "message":"No query given"
     }
-  
+  # Retriever Documents
   docs = retriever.invoke(query)
   
   if(len(docs) <= 0):
