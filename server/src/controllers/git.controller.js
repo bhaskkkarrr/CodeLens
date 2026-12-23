@@ -1,8 +1,9 @@
 import axios from "axios";
-import redisClient from "../config/redisClient.js";
+import {redisClient} from "../config/redisClient.js";
 import RepositoryModel from "../models/githubRepository.model.js";
 import config from "../config/config.js";
 import Conversation from "../models/conversations.model.js";
+import { repoCloneQueue } from "../queues/repository.queue.js";
 export const getAllRepositories = async (req, res) => {
   const access_token = req.githubAccessToken;
 
@@ -113,19 +114,60 @@ export const cloneRepository = async (req, res) => {
         headers: { Authorization: `Bearer ${githubAccessToken}` },
       },
     );
-
-    console.log("Repository", repository.data);
-
-    const repoURL = repository.data.clone_url;
-    if (!repoURL) {
-      return res.status(404).json({
+    if (!repository) {
+      return res.status(400).json({
         success: false,
-        message: "Repository url not found",
-      });
+        message: "Invalid repo id"
+      })
+    }
+    const repoData = repository.data;
+
+    const newRepository = await RepositoryModel.create({
+      userId: user._id,
+      githubRepoId: String(repoData.id),
+      githubOwner: repoData.owner.login,
+      githubName: repoData.name,
+      htmlUrl: repoData.html_url,
+      githubRepoUrl: repoData.url,
+      defaultBranch: repoData.default_branch,
+      visibility: repoData.private ? "private" : "public",
+      status: "queued",
+      stats: {
+        totalFiles: 0,
+        processedFiles: 0,
+        skippedFiles: 0,
+        totalChunks: 0,
+      },
+    })
+
+    if (!newRepository) {
+      return res.status(400).json({
+        success: false,
+        message: "Error while saving the new repository"
+      })
     }
 
-    try {
+    const job = await repoCloneQueue.add(
+      'ingest-repo', {
+      repositoryId: repository._id.toString()
+    })
 
+    // 3. Return response immediately
+    return res.status(202).json({
+      success: true,
+      message: "Repository added to ingestion queue",
+
+      repository: {
+        id: repository._id,
+        name: repository.name,
+        fullName: repository.fullName,
+        status: repository.status
+      },
+
+      jobId: job.id
+    });
+
+    try {
       const aiResponse = await axios.post(
         `${config.AI_API}/ai/repository/load`,
         {
@@ -156,24 +198,8 @@ export const cloneRepository = async (req, res) => {
         message: "Repository processing error",
         error: error.message,
       });
-    } 
-
-    const newRepoClone = await RepositoryModel.create({
-      userId: user._id,
-      githubRepoId: repository.data.id,
-      githubOwner: repository.data.owner.login,
-      githubName: repository.data.name,
-      isCloned: true,
-      githubRepoUrl: repository.data.url,
-    });
-
-    if (!newRepoClone) {
-      return res.status(400).json({
-        success: false,
-        message: "Repository clone error ",
-      });
     }
-    
+
     const chatcode = crypto.randomUUID();
     const newConversation = await Conversation.create({
       userId: user._id,
@@ -197,8 +223,6 @@ export const cloneRepository = async (req, res) => {
       githubRepoId: newConversation.githubRepoId,
       messages: newConversation.messages,
     };
-
-
 
     const oldChats = await redisClient.get(`chats:${user._id}`);
     const chats = oldChats ? JSON.parse(oldChats) : [];

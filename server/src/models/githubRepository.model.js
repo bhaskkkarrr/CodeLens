@@ -12,14 +12,81 @@ const repoSchema = new mongoose.Schema(
     },
     githubOwner: String,
     githubName: String,
-    isCloned: {
-      type: Boolean,
-      default: false,
+    htmlUrl: {
+      type: String,
+      required: true
     },
+
     githubRepoUrl: {
       type: String,
       default: null,
     },
+
+    defaultBranch: {
+      type: String,
+    },
+
+    visibility: {
+      type: String,
+      enum: ["public", "private"],
+    },
+
+    // Ingestion information
+    status: {
+      type: String,
+      enum: [
+        "queued",
+        "cloning",
+        "scanning",
+        "parsing",
+        "chunking",
+        "embedding",
+        "storing",
+        "completed",
+        "failed"
+      ],
+      default: "queued",
+      index: true
+    },
+
+    indexedCommitSha: {
+      type: String,
+      default: null
+    },
+
+    lastIndexedAt: {
+      type: Date,
+      default: null
+    },
+    stats: {
+      totalFiles: {
+        type: Number,
+        default: 0
+      },
+      processedFiles: {
+        type: Number,
+        default: 0
+      },
+      skippedFiles: {
+        type: Number,
+        default: 0
+      },
+      totalChunks: {
+        type: Number,
+        default: 0
+      }
+    },
+    error: {
+      message: {
+        type: String,
+        default: null
+      },
+      occurredAt: {
+        type: Date,
+        default: null
+      }
+    }
+
   },
   { timestamps: true },
 );

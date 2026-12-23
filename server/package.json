@@ -6,12 +6,15 @@
   "type": "module",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "startworker":"node worker.js",
+    "dev": "nodemon index.js",
+    "worker": "nodemon worker.js"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
     "axios": "^1.19.0",
+    "bullmq": "^6.9.0",
     "cloudinary": "^2.10.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

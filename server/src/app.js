@@ -19,6 +19,7 @@ dotenv.config();
 // Database Connect
 connectDB();
 
+
 app.use(cors({ origin: config.FRONTEND_URL, credentials: true }));
 app.use(morgan("dev"));
 app.use(express.json());

@@ -2,7 +2,7 @@ import config from "../config/config.js";
 import axios from "axios";
 import RepositoryModel from "../models/githubRepository.model.js";
 import Conversation from "../models/conversations.model.js";
-import redisClient from "../config/redisClient.js";
+import {redisClient} from "../config/redisClient.js";
 
 export const ask_questions = async (req, res) => {
   const { chatCode, query, repoId } = req.body;

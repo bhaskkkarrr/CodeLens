@@ -1,5 +1,5 @@
 import config from "../config/config.js";
-import redisClient from "../config/redisClient.js";
+import {redisClient} from "../config/redisClient.js";
 import GithubConnection from "../models/githubConnection.model.js";
 import { decryption, symmetricEncryption } from "../utils/encryption.js";
 import axios from "axios";
@@ -87,7 +87,7 @@ export const githubToken = async (req, res, next) => {
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: "github middleware server error",
+      message: "Github middleware server error",
       error,
     });
   }

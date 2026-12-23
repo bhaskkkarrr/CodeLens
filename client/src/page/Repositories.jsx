@@ -26,7 +26,6 @@ const githubErrors = {
 };
 
 const Repositories = () => {
-  const navigate = useNavigate();
   const [selectedRepositoryId, setSelectedRepositoryId] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();

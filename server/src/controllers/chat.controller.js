@@ -1,5 +1,5 @@
 import Conversation from "../models/conversations.model.js";
-import redisClient from "../config/redisClient.js";
+import {redisClient} from "../config/redisClient.js";
 export const getConversation = async (req, res) => {
   try {
     const user = req.user;
