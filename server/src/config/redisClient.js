@@ -16,4 +16,4 @@ const bullRedisConnection = () => {
   })
 }
 
-export { bullRedisConnection };
+export { redisClient, bullRedisConnection };

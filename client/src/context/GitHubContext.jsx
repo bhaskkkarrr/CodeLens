@@ -54,9 +54,10 @@ export const GithubProvider = ({ children }) => {
         },
       );
       if (res.data.success) {
-        toast.success("Repository selected");
-        navigate(`/c/${res.data.conversation.chatCode}`)
-        setSelectedRepository(repo);
+        console.log(res.data)
+        // toast.success("Repository selected");
+        // navigate(`/c/${res.data.conversation.chatCode}`)
+        // setSelectedRepository(repo);
         return {
           success: true,
         };

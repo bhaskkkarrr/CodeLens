@@ -58,6 +58,12 @@ const repoSchema = new mongoose.Schema(
       type: Date,
       default: null
     },
+    indexingProgress: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100
+    },
     stats: {
       totalFiles: {
         type: Number,
