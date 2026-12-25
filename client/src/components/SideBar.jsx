@@ -52,12 +52,19 @@ const SideBar = () => {
 
     return location.pathname === page.url;
   });
+  const visiblePages = pages.filter((page) => {
+    if (page.id === "savedrepository") {
+      return user?.gitConnected === true;
+    }
+
+    return true;
+  });
 
   const handleNavigation = (url) => {
     navigate(url);
     setIsMobileOpen(false);
   };
-  
+
   console.log("Chats", allChats);
   useEffect(() => {
     getAllChats();
@@ -170,7 +177,7 @@ const SideBar = () => {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                {pages.map((page) => {
+                {visiblePages.map((page) => {
                   const isActive = activePage?.id === page.id;
 
                   return (
