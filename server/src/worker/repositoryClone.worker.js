@@ -1,6 +1,6 @@
 import { Worker } from "bullmq";
 import RepositoryModel from "../models/githubRepository.model.js";
-import { redisClient } from "../config/redisClient.js";
+import { bullRedisConnection } from "../config/redisClient.js";
 import config from "../config/config.js";
 import axios from "axios";
 import Conversation from "../models/conversations.model.js";
@@ -111,7 +111,7 @@ const worker = new Worker('repo-clone', async (job) => {
 },
 
   {
-    connection: redisClient,
+    connection: bullRedisConnection,
     concurrency: 2
   }
 );

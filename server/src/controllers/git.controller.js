@@ -152,7 +152,6 @@ export const cloneRepository = async (req, res) => {
       'ingest-repo', {
       repositoryId: newRepository._id
     })
-    console.log("Job", job)
 
     // 3. Return response immediately
     return res.status(202).json({
