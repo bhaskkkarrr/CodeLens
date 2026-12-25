@@ -37,7 +37,7 @@ const pages = [{
 const SideBar = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { getAllChats, allChats, selectedChat } = useChat();
+  const { getAllChats, allChats, selectedChat, getConversation } = useChat();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const { user, logout } = useAuth();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -57,6 +57,7 @@ const SideBar = () => {
     navigate(url);
     setIsMobileOpen(false);
   };
+  
   console.log("Chats", allChats);
   useEffect(() => {
     getAllChats();
@@ -237,10 +238,12 @@ const SideBar = () => {
                     {allChats.length > 0 &&
                       allChats?.map((chat) => (
                         <button
-                          key={chat.chatCode}
+                          key={chat.repositoryId}
                           type="button"
-                          onClick={() =>
-                            handleNavigation(`/c/${chat.chatCode}`)
+                          onClick={() => {
+                            getConversation(chat.repositoryId)
+                            setIsMobileOpen(false);
+                          }
                           }
                           className="
                         group flex w-full items-center gap-3

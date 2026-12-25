@@ -11,12 +11,12 @@ const Conversation = () => {
   const { getConversation, selectedChat, ask_question, selectedChatMessages } =
     useChat();
   const [question, setQuestion] = useState("");
-  const { conversationId } = useParams();
+  const { repoId } = useParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // const handleGetConversation = async () => {
-  //   await getConversation(conversationId);
-  // };
+  const handleGetConversation = async () => {
+    await getConversation(repoId);
+  };
 
   const chatContainerRef = useRef(null);
 
@@ -28,19 +28,19 @@ const Conversation = () => {
     }
   }, [selectedChatMessages]);
 
-  // useEffect(() => {
-  //   handleGetConversation();
-  // }, [conversationId]);
+  useEffect(() => {
+    handleGetConversation();
+  }, [repoId]);
 
   const handleAsk = async () => {
-    // try {
-    //   setIsSubmitting(true);
-    //   if (!question.trim()) return;
-    //   await ask_question(question);
-    // } finally {
-    //   setIsSubmitting(false);
-    //   setQuestion("");
-    // }
+    try {
+      setIsSubmitting(true);
+      if (!question.trim()) return;
+      await ask_question(question, repoId);
+    } finally {
+      setIsSubmitting(false);
+      setQuestion("");
+    }
   };
 
   return (

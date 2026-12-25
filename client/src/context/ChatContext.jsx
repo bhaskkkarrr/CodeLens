@@ -16,90 +16,6 @@ export const ChatProvider = ({ children }) => {
   const [selectedChatMessages, setSelectedChatMessages] = useState(null);
   const navigate = useNavigate();
 
-  const getAllChats = async () => {
-    //   try {
-    //     const res = await axiosInstance.get("/api/chat/chats", {
-    //       headers: { Authorization: `Bearer ${token}` },
-    //     });
-
-    //     setAllChats(res.data.conversations);
-    //   } catch (error) {
-    //     if (!error?.response?.data?.message === "no conversations started yet") {
-    //       toast.error(
-    //         error?.response?.data?.message ||
-    //         error?.response ||
-    //         "Something went wrong",
-    //       );
-    //     }
-    //   } finally {
-    //     setIsGettingAllChats(false);
-    //   }
-  };
-
-  // const getConversation = async (id) => {
-  //   try {
-  //     const currentChat = await axiosInstance.get(`/api/chat/c/${id}`, {
-  //       headers: {
-  //         Authorization: `Bearer ${token}`,
-  //       },
-  //     });
-  //     if (currentChat.data.success) {
-  //       setSelectedChat(currentChat.data.conversation);
-  //       setSelectedChatMessages(currentChat.data.conversation.messages);
-  //     }
-  //   } catch (error) {
-  //     toast.error(
-  //       error?.response?.data?.message ||
-  //       error?.response ||
-  //       "Something went wrong",
-  //     );
-  //     navigate("/repositories");
-  //   }
-  // };
-
-  const ask_question = async (query) => {
-    //   try {
-    //     const response = await axiosInstance.post(
-    //       "/api/rag/ask-question",
-    //       {
-    //         query,
-    //         repoId: selectedChat.githubRepoId,
-    //         chatCode: selectedChat.chatCode,
-    //       },
-    //       {
-    //         headers: {
-    //           Authorization: `Bearer ${token}`,
-    //         },
-    //       },
-    //     );
-
-    //     console.log("Answer:", response.data);
-
-    //     if (!response.data.success) {
-    //       toast.error(response.data.message || "Failed to generate AI response");
-    //       return;
-    //     }
-
-    //     const newMessage = {
-    //       question: query,
-    //       answer: response.data.answer,
-    //       sources: response.data.source || [],
-    //       createdAt: new Date().toISOString(),
-    //     };
-
-    //     setSelectedChatMessages((prevMessages) => [
-    //       ...(prevMessages || []),
-    //       newMessage,
-    //     ]);
-    //   } catch (error) {
-    //     console.error("Ask question error:", error);
-
-    //     toast.error(error?.response?.data?.message || "Something went wrong");
-
-    //     throw error;
-    //   }
-  };
-
   const getConversation = async (repoId) => {
     try {
       if (!repoId) {
@@ -120,7 +36,66 @@ export const ChatProvider = ({ children }) => {
 
   }
 
-  console.log("Chat", selectedChat);
+  const getAllChats = async () => {
+    try {
+      const res = await axiosInstance.get("/api/chat/chats", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      setAllChats(res.data.conversations);
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message ||
+        error?.response ||
+        "Something went wrong",
+      );
+    } finally {
+      setIsGettingAllChats(false);
+    }
+  };
+
+  const ask_question = async (query, repoId) => {
+    try {
+      const response = await axiosInstance.post(
+        "/api/rag/ask-question",
+        {
+          query,
+          repoId
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      console.log("Answer:", response.data);
+
+      if (!response.data.success) {
+        toast.error(response.data.message || "Failed to generate AI response");
+        return;
+      }
+
+      const newMessage = {
+        question: query,
+        answer: response.data.answer,
+        sources: response.data.source || [],
+        createdAt: new Date().toISOString(),
+      };
+
+      setSelectedChatMessages((prevMessages) => [
+        ...(prevMessages || []),
+        newMessage,
+      ]);
+    } catch (error) {
+      console.error("Ask question error:", error);
+
+      toast.error(error?.response?.data?.message || "Something went wrong");
+
+      throw error;
+    }
+  };
+
   return (
     <ChatContext.Provider
       value={{

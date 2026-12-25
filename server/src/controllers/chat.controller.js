@@ -4,7 +4,7 @@ import config from "../config/config.js";
 import axios from "axios";
 import RepositoryModel from "../models/githubRepository.model.js";
 
-export const getConversation = async (req, res) => {
+export const getChat = async (req, res) => {
   try {
     const user = req.user;
 
@@ -14,19 +14,14 @@ export const getConversation = async (req, res) => {
         message: "User not found",
       });
     }
-    console.log(1)
-
 
     const { repoId } = req.params;
-
     if (!repoId) {
       return res.status(400).json({
         success: false,
         message: "Repository ID not provided",
       });
     }
-
-    console.log(2)
 
     let conversation = await Conversation.findOne({
       userId: user._id,
@@ -40,8 +35,6 @@ export const getConversation = async (req, res) => {
         userId: user._id,
         status: "completed",
       });
-      console.log(4)
-
 
       if (!repository) {
         return res.status(404).json({
@@ -57,14 +50,19 @@ export const getConversation = async (req, res) => {
         githubRepoId: repository.githubRepoId,
         messages: [],
       });
-      console.log(5)
 
+      if (!conversation) {
+        return res.status(400).json({
+          success: false,
+          message: "Error while creating new chat"
+        })
+      }
       await redisClient.del(`chats:${user._id}`)
-      console.log(6)
 
       // Exclude unnecessary fields from the response
       conversation = await Conversation.findById(conversation._id)
         .select("-_id -__v -createdAt -updatedAt -userId");
+
     }
 
     return res.status(200).json({
@@ -83,15 +81,16 @@ export const getConversation = async (req, res) => {
   }
 };
 
-export const allConversations = async (req, res) => {
+export const allChats = async (req, res) => {
   try {
     const user = req.user;
     if (!user) {
-      return res.status(400).json({
+      return res.status(401).json({
         success: false,
         message: "User not found",
       });
     }
+
     const cacheKey = `chats:${user._id}`;
     const cachedValue = await redisClient.get(cacheKey);
     if (cachedValue) {
@@ -102,24 +101,23 @@ export const allConversations = async (req, res) => {
       });
     }
 
-    const convo = await Conversation.find({
+    const chats = await Conversation.find({
       userId: user._id,
-    }).select("title githubRepoId");
+    }).select("title githubRepoId repositoryId");
 
-    if (convo.length === 0) {
-      return res.status(400).json({
+    if (chats.length === 0) {
+      return res.status(404).json({
         success: false,
-        message: "no conversations started yet",
+        message: "No conversations started yet",
       });
     }
 
-    await redisClient.set(cacheKey, JSON.stringify(convo));
-    await redisClient.expire(cacheKey, 600)
+    await redisClient.set(cacheKey, JSON.stringify(chats));
 
     return res.status(200).json({
       success: true,
       message: "All chats retrieved",
-      conversations: convo,
+      conversations: chats,
     });
   } catch (error) {
     return res.status(500).json({
@@ -151,7 +149,7 @@ export const ask_questions = async (req, res) => {
   }
 
   if (!repoId) {
-    return res.status(400).json({
+    return res.status(401).json({
       success: false,
       message: "Repo id is required",
     });
@@ -160,7 +158,7 @@ export const ask_questions = async (req, res) => {
   try {
     const repository = await RepositoryModel.findOne({
       userId: user._id,
-      githubRepoId: repoId,
+      _id: repoId,
     });
 
     if (!repository) {
@@ -174,7 +172,7 @@ export const ask_questions = async (req, res) => {
 
     const conversation = await Conversation.findOne({
       userId: user._id,
-      githubRepoId: repoId,
+      repositoryId: repoId,
 
     });
 
@@ -186,7 +184,7 @@ export const ask_questions = async (req, res) => {
     }
 
     const ai_response = await axios.post(`${config.AI_API}/ai/rag/question`, {
-      repo_id: repoId,
+      repo_id: repository.githubRepoId,
       question: query,
       user_id: user._id,
     });
