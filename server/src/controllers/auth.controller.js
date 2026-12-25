@@ -11,7 +11,7 @@ import config from "../config/config.js";
 import cloudinaryUpload from "../service/cloudinaryUpload.js";
 import { createSession } from "../utils/createSession.js";
 import { symmetricEncryption } from "../utils/encryption.js";
-import {redisClient} from "../config/redisClient.js";
+import { redisClient } from "../config/redisClient.js";
 
 export const firebaseAuth = async (req, res) => {
   try {

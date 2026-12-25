@@ -1,10 +1,10 @@
 from pydantic import BaseModel, Field
 
-
-class RepositoryVectorDBRequest(BaseModel):
+class RepositoryIngest(BaseModel):
   repo_url:str
   repo_id:str
   user_id:str
+  job_id:str
 
 class RAGQuestionRequest(BaseModel):
   question:str  

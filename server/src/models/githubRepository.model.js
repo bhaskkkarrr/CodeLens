@@ -37,11 +37,6 @@ const repoSchema = new mongoose.Schema(
       enum: [
         "queued",
         "cloning",
-        "scanning",
-        "parsing",
-        "chunking",
-        "embedding",
-        "storing",
         "completed",
         "failed"
       ],

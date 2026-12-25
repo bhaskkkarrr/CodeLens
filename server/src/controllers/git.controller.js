@@ -1,5 +1,5 @@
 import axios from "axios";
-import {redisClient} from "../config/redisClient.js";
+import { redisClient } from "../config/redisClient.js";
 import RepositoryModel from "../models/githubRepository.model.js";
 import config from "../config/config.js";
 import Conversation from "../models/conversations.model.js";
@@ -73,6 +73,7 @@ export const cloneRepository = async (req, res) => {
     const repo = await RepositoryModel.findOne({
       userId: user._id,
       githubRepoId: repoId,
+      status: "completed"
     });
 
     if (repo) {
@@ -151,7 +152,7 @@ export const cloneRepository = async (req, res) => {
       'ingest-repo', {
       repositoryId: newRepository._id
     })
-    console.log("Job",job)
+    console.log("Job", job)
 
     // 3. Return response immediately
     return res.status(202).json({
@@ -168,74 +169,7 @@ export const cloneRepository = async (req, res) => {
       jobId: job.id
     });
 
-    try {
-      const aiResponse = await axios.post(
-        `${config.AI_API}/ai/repository/load`,
-        {
-          repo_url: repoURL,
-          repo_id: repoId.toString(),
-          user_id: user._id.toString(),
-        },
-      );
 
-      console.log("AI:", aiResponse.data);
-
-      if (!aiResponse.data.success) {
-        return res.status(400).json({
-          success: false,
-          message: "Repository cannot be processed",
-        });
-      }
-    } catch (error) {
-      console.log("REPOSITORY PROCESSING ERROR:", error.message);
-
-      console.log(
-        "PYTHON ERROR:",
-        JSON.stringify(error.response?.data, null, 2),
-      );
-
-      return res.status(502).json({
-        success: false,
-        message: "Repository processing error",
-        error: error.message,
-      });
-    }
-
-    const chatcode = crypto.randomUUID();
-    const newConversation = await Conversation.create({
-      userId: user._id,
-      repositoryId: newRepoClone._id,
-      chatCode: chatcode,
-      title: newRepoClone.githubName,
-      githubRepoId: newRepoClone.githubRepoId,
-      messages: [],
-    });
-
-    if (!newConversation) {
-      return res.status(400).json({
-        success: false,
-        message: "New conversation cannot be created",
-      });
-    }
-
-    const savingConversation = {
-      title: newConversation.title,
-      chatCode: newConversation.chatCode,
-      githubRepoId: newConversation.githubRepoId,
-      messages: newConversation.messages,
-    };
-
-    const oldChats = await redisClient.get(`chats:${user._id}`);
-    const chats = oldChats ? JSON.parse(oldChats) : [];
-    chats.push(savingConversation);
-    await redisClient.set(`chats:${user._id}`, JSON.stringify(chats));
-
-    return res.status(200).json({
-      success: true,
-      message: "Repository cloned successfully ",
-      repoId: newRepoClone.githubRepoId,
-      conversation: newConversation,
-    });
   } catch (error) {
     console.log("Error", error);
     return res.status(500).json({

@@ -1,7 +1,7 @@
 import { Queue } from 'bullmq'
-import { bullRedisConnection } from '../config/redisClient.js'
+import { redisClient } from '../config/redisClient.js'
 export const repoCloneQueue = new Queue('repo-clone', {
-  connection: bullRedisConnection,
+  connection: redisClient,
   defaultJobOptions: {
     attempts: 2
   }

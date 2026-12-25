@@ -1,6 +1,10 @@
 import { Worker } from "bullmq";
 import RepositoryModel from "../models/githubRepository.model.js";
 import { bullRedisConnection } from "../config/redisClient.js";
+import config from "../config/config.js";
+import axios from "axios";
+import Conversation from "../models/conversations.model.js";
+
 const worker = new Worker('repo-clone', async (job) => {
   const { repositoryId } = job.data
   const repository = await RepositoryModel.findById(repositoryId)
@@ -17,48 +21,64 @@ const worker = new Worker('repo-clone', async (job) => {
 
     console.log("Cloning repository...");
 
-    // Temporary simulation
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    try {
+      const aiResponse = await axios.post(
+        `${config.AI_API}/ai/repository/load`,
+        {
+          job_id: job.id,
+          repo_url: repository.htmlUrl,
+          repo_id: repository.githubRepoId,
+          user_id: repository.userId,
+        },
+        {
+          timeout: 30 * 60 * 1000
+        }
+      );
 
-    repository.status = "scanning";
-    repository.indexingProgress = 20;
-    await repository.save();
-    await job.updateProgress(20);
+      console.log("AI:", aiResponse.data);
 
-    console.log("Scanning repository...");
+      if (!aiResponse.data.success) {
+        throw new Error(aiResponse.data.message || "Error while ingesting the repository")
+      }
+    } catch (error) {
+      console.log("REPOSITORY PROCESSING ERROR:", error.message);
 
-    await new Promise(resolve => setTimeout(resolve, 2000));
+      console.log(
+        "PYTHON ERROR:",
+        JSON.stringify(error.response?.data, null, 2),
+      );
 
-    // 4. Update status: parsing
-    repository.status = "parsing";
-    repository.indexingProgress = 40;
-    await repository.save();
-    await job.updateProgress(40);
-    console.log("Parsing files...");
+      throw new Error(error.response?.data || "Error while ingesting the repository")
+    }
 
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    const chatcode = crypto.randomUUID();
+    const newConversation = await Conversation.create({
+      userId: user._id,
+      repositoryId: newRepoClone._id,
+      chatCode: chatcode,
+      title: newRepoClone.githubName,
+      githubRepoId: newRepoClone.githubRepoId,
+      messages: [],
+    });
 
-    // 5. Update status: chunking
-    repository.status = "chunking";
-    repository.indexingProgress = 60;
-    await repository.save();
+    const savingConversation = {
+      title: newConversation.title,
+      chatCode: newConversation.chatCode,
+      githubRepoId: newConversation.githubRepoId,
+      messages: newConversation.messages,
+    };
 
-    await job.updateProgress(60);
+    const oldChats = await redisClient.get(`chats:${user._id}`);
+    const chats = oldChats ? JSON.parse(oldChats) : [];
+    chats.push(savingConversation);
+    await redisClient.set(`chats:${user._id}`, JSON.stringify(chats));
 
-    console.log("Generating chunks...");
-
-    await new Promise(resolve => setTimeout(resolve, 2000));
-
-    // 6. Update status: embedding
-    repository.status = "embedding";
-    repository.indexingProgress = 80;
-    await repository.save();
-
-    await job.updateProgress(80);
-
-    console.log("Generating embeddings...");
-
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    return res.status(200).json({
+      success: true,
+      message: "Repository cloned successfully ",
+      repoId: newRepoClone.githubRepoId,
+      conversation: newConversation,
+    });
 
     // 7. Update status: completed
     repository.status = "completed";

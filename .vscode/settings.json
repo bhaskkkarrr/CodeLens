@@ -28,5 +28,6 @@
     "titleBar.inactiveForeground": "#e7e7e799",
     "statusBar.inactiveBackground": "#af14b2"
   },
-  "peacock.color": "#af14b2"
+  "peacock.color": "#af14b2",
+  "python-envs.defaultEnvManager": "ms-python.python:system"
 }

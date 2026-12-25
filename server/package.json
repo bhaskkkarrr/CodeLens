@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node index.js",
-    "startworker":"node worker.js",
+    "startworker": "node worker.js",
     "dev": "nodemon index.js",
     "worker": "nodemon worker.js"
   },
@@ -28,6 +28,7 @@
     "multer": "^2.2.0",
     "nodemailer": "^9.0.6",
     "nodemon": "^3.1.14",
+    "redis": "^6.4.0",
     "simple-git": "^3.36.0"
   }
 }
