@@ -304,14 +304,6 @@ export const disconnectGithub = async (req, res) => {
       userId: user._id,
     });
 
-    const conversations = await Conversation.find({ userId: user._id });
-    const ragKeys = conversations
-      .filter((conversation) => conversation.chatCode)
-      .map((conversation) => `rag:${user._id}:${conversation.chatCode}`);
-
-    if (ragKeys.length > 0) {
-      await redisClient.del(ragKeys);
-    }
     await Conversation.deleteMany({
       userId: user._id,
     });
@@ -323,6 +315,7 @@ export const disconnectGithub = async (req, res) => {
 
     await redisClient.del(`github:repositories:${user._id}`);
     await redisClient.del(`github:access_token:${user._id}`);
+    await redisClient.del(`github:myrepositories:${user._id}`)
 
     user.gitConnected = false;
     user.gitProfile = null;

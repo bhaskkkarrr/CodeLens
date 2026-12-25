@@ -25,6 +25,7 @@ export const ChatProvider = ({ children }) => {
       console.log("Chat Res", res.data)
       if (res.data.success) {
         setSelectedChat(res.data.conversation)
+        setSelectedChatMessages(res.data.conversation.messages)
         navigate(`/c/${res.data.conversation.repositoryId}`)
       }
       console.log("Selected Chat", selectedChat)
@@ -44,11 +45,13 @@ export const ChatProvider = ({ children }) => {
 
       setAllChats(res.data.conversations);
     } catch (error) {
-      toast.error(
-        error?.response?.data?.message ||
-        error?.response ||
-        "Something went wrong",
-      );
+      if (!error?.response?.data?.message === "no conversations started yet") {
+        toast.error(
+          error?.response?.data?.message ||
+          error?.response ||
+          "Something went wrong",
+        );
+      }
     } finally {
       setIsGettingAllChats(false);
     }
@@ -57,7 +60,7 @@ export const ChatProvider = ({ children }) => {
   const ask_question = async (query, repoId) => {
     try {
       const response = await axiosInstance.post(
-        "/api/rag/ask-question",
+        "/api/chat/ask-question",
         {
           query,
           repoId

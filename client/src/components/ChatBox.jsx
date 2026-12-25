@@ -22,13 +22,11 @@ const ChatBox = ({ messages = [] }) => {
                   <div
                     className="
                       sm:text-lg text-sm leading-7 text-gray-800
-                      dark:text-gray-200
                       [&_strong]:font-semibold
                       [&_code]:rounded
                       [&_code]:bg-hunter-green-100
                       [&_code]:px-1
                       [&_code]:py-0.5
-                      dark:[&_code]:bg-gray-800
                       [&_pre]:my-4
                       [&_pre]:overflow-x-auto
                       [&_pre]:rounded-xl

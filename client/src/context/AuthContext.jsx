@@ -144,8 +144,8 @@ export const AuthProvider = ({ children }) => {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.data.success) {
-        await getAccessToken();
         toast.success("Github disconnected successfully ");
+        window.location.reload();
       }
     } catch (error) {
       console.error("Disconnecting repo error:", error);
