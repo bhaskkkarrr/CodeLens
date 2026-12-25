@@ -10,5 +10,6 @@ langchain-chroma
 
 langchain-openrouter
 langchain-huggingface
+langchain-ollama
 
 redis

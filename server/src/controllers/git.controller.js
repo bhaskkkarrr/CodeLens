@@ -129,7 +129,7 @@ export const cloneRepository = async (req, res) => {
       githubOwner: repoData.owner.login,
       githubName: repoData.name,
       htmlUrl: repoData.html_url,
-      githubRepoUrl: repoData.url,
+      githubRepoUrl: repoData.clone_url,
       defaultBranch: repoData.default_branch,
       visibility: repoData.private ? "private" : "public",
       status: "queued",

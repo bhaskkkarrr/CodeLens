@@ -1,6 +1,8 @@
 from pathlib import Path
 import subprocess
 import shutil
+import os
+import stat
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
@@ -31,17 +33,49 @@ IGNORED_DIRECTORIES = {
 }
 
 
+def handle_remove_error(func, path, exc_info):
+    os.chmod(path, stat.S_IWRITE | stat.S_IREAD)
+    func(path)
+
+
 async def clone_repo(repo_id, user_id, repo_url):
     repo_path = (
         Path("runtime_data") / "cloned_repositories" / str(user_id) / str(repo_id)
     )
-    if repo_path.exists():
-        print("Removing old repository...")
-        shutil.rmtree(repo_path, ignore_errors=True)
+
+    try:
+        print("Repository path:", repo_path)
+
+        if repo_path.exists():
+            print("Removing old repository...")
+
+            shutil.rmtree(repo_path, onerror=handle_remove_error)
+
         repo_path.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["git", "clone", repo_url, str(repo_path)], check=True)
+
+        print("Starting Git clone...")
+
+        subprocess.run(
+            ["git", "clone", "--depth", "1", repo_url, str(repo_path)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
         print("Repository cloned to:", repo_path)
+
         return {"success": True, "repo_path": repo_path}
+
+    except subprocess.CalledProcessError as e:
+        print("GIT CLONE ERROR:", e.stderr)
+        return {"success": False, "message": e.stderr}
+
+    except Exception as e:
+        import traceback
+
+        traceback.print_exc()
+
+        return {"success": False, "message": str(e)}
 
 
 async def scan_file(root, repo_id, user_id):
@@ -101,16 +135,32 @@ def generate_chunks(documents):
 
 
 async def generate_embeddings(user_id, repo_id, chunks):
-    embedding_model = get_embedding_model()
     try:
+        print("Initializing embedding model...")
+
+        embedding_model = get_embedding_model()
+
+        print("Embedding model initialized")
+        print("Total chunks:", len(chunks))
+
         vector_db_path = f"vector_db/{user_id}/{repo_id}"
-        Chroma.from_documents(
+
+        print("Vector DB path:", vector_db_path)
+        print("Starting Chroma insertion...")
+
+        vector_db = Chroma.from_documents(
             documents=chunks,
             embedding=embedding_model,
             persist_directory=vector_db_path,
         )
+
+        print("Chroma insertion completed")
+
         return {"success": True, "message": "Repository indexed successfully"}
+
     except Exception as e:
-        print("VECTOR DB ERROR:", repr(e))
+        import traceback
+
+        traceback.print_exc()
 
         return {"success": False, "message": str(e)}

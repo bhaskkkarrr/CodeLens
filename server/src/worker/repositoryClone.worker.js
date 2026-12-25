@@ -3,7 +3,6 @@ import RepositoryModel from "../models/githubRepository.model.js";
 import { bullRedisConnection } from "../config/redisClient.js";
 import config from "../config/config.js";
 import axios from "axios";
-import Conversation from "../models/conversations.model.js";
 
 const worker = new Worker('repo-clone', async (job) => {
   const { repositoryId } = job.data
@@ -12,7 +11,6 @@ const worker = new Worker('repo-clone', async (job) => {
     throw new Error(`Repository ${repositoryId} not found`)
   }
   try {
-    // 2. Update status: cloning
     repository.status = "cloning";
     repository.indexingProgress = 5;
     await repository.save();
@@ -26,7 +24,7 @@ const worker = new Worker('repo-clone', async (job) => {
         `${config.AI_API}/ai/repository/load`,
         {
           job_id: job.id,
-          repo_url: repository.htmlUrl,
+          repo_url: repository.githubRepoUrl,
           repo_id: repository.githubRepoId,
           user_id: repository.userId,
         },
@@ -50,52 +48,6 @@ const worker = new Worker('repo-clone', async (job) => {
 
       throw new Error(error.response?.data || "Error while ingesting the repository")
     }
-
-    const chatcode = crypto.randomUUID();
-    const newConversation = await Conversation.create({
-      userId: user._id,
-      repositoryId: newRepoClone._id,
-      chatCode: chatcode,
-      title: newRepoClone.githubName,
-      githubRepoId: newRepoClone.githubRepoId,
-      messages: [],
-    });
-
-    const savingConversation = {
-      title: newConversation.title,
-      chatCode: newConversation.chatCode,
-      githubRepoId: newConversation.githubRepoId,
-      messages: newConversation.messages,
-    };
-
-    const oldChats = await redisClient.get(`chats:${user._id}`);
-    const chats = oldChats ? JSON.parse(oldChats) : [];
-    chats.push(savingConversation);
-    await redisClient.set(`chats:${user._id}`, JSON.stringify(chats));
-
-    return res.status(200).json({
-      success: true,
-      message: "Repository cloned successfully ",
-      repoId: newRepoClone.githubRepoId,
-      conversation: newConversation,
-    });
-
-    // 7. Update status: completed
-    repository.status = "completed";
-    repository.indexingProgress = 100;
-    repository.lastIndexedAt = new Date();
-
-    await repository.save();
-
-    await job.updateProgress(100);
-
-    console.log("Repository ingestion completed!");
-
-    return {
-      success: true,
-      repositoryId
-    };
-
   } catch (error) {
     repository.status = "failed";
 
