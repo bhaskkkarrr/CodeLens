@@ -34,20 +34,13 @@ const App = () => {
             path="/auth"
             element={token ? <Navigate to="/repositories" replace /> : <Login />}
           />
-
-          <Route
-            path="/verify-otp"
-            element={
-              token ? <Navigate to="/repositories" replace /> : <VerifyOTP />
-            }
-          />
         </Route>
 
         {/* Dashboard */}
         {!isAuthenticating && token && (
           <Route element={<DashboardLayout />}>
             <Route path="/repositories" element={<Repositories />} />
-            <Route path="/c/:conversationId" element={<Conversation />} />
+            <Route path="/c/:repoId" element={<Conversation />} />
             <Route path="/myrepositories" element={<MyRepositories />} />
             <Route path="/settings" element={<Settings />} />
           </Route>

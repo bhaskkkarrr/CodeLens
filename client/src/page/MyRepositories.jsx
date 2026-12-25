@@ -10,11 +10,13 @@ import {
 import { useNavigate } from "react-router";
 import { InlineLoader } from "../components/Loaders";
 import { useGithub } from "../context/GitHubContext";
+import { useChat } from "../context/ChatContext";
 
 const MyRepositories = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
   const navigate = useNavigate();
+  const { getConversation } = useChat()
 
   const {
     getMyRepositories,
@@ -55,6 +57,10 @@ const MyRepositories = () => {
         return "bg-gray-100 text-gray-700";
     }
   };
+
+  const handleChat = async (repoId) => {
+    await getConversation(repoId)
+  }
 
   return (
     <div className="h-[calc(100vh-64px)] w-full overflow-y-auto bg-hunter-green-50">
@@ -164,7 +170,7 @@ const MyRepositories = () => {
                     {/* Open chat */}
                     <button
                       disabled={repo.status !== "completed"}
-                      onClick={() => navigate(`/chat/${repo._id}`)}
+                      onClick={() => handleChat(repo._id)}
                       className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-hunter-green-700 py-2.5 text-sm font-medium text-hunter-green-800 hover:bg-hunter-green-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-hunter-green-800"
                     >
                       {repo.status === "completed"

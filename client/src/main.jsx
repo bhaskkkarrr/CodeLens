@@ -4,14 +4,14 @@ import "./index.css";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import App from "./App.jsx";
 import { GithubProvider } from "./context/GitHubContext.jsx";
-import { RAGProvider } from "./context/RAGContext.jsx";
+import { ChatProvider } from "./context/ChatContext.jsx";
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <AuthProvider>
       <GithubProvider>
-        <RAGProvider>
+        <ChatProvider>
           <App />
-        </RAGProvider>
+        </ChatProvider>
       </GithubProvider>
     </AuthProvider>
   </BrowserRouter>,

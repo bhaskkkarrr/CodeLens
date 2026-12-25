@@ -10,7 +10,7 @@ import { FiChevronRight } from "react-icons/fi";
 import logo from "/icon-remove_bg.png";
 
 import { useLocation, useNavigate } from "react-router";
-import { useRAG } from "../context/RAGContext";
+import { useChat } from "../context/ChatContext";
 import { useAuth } from "../context/AuthContext";
 
 const pages = [{
@@ -37,7 +37,7 @@ const pages = [{
 const SideBar = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { getAllChats, allChats, selectedChat } = useRAG();
+  const { getAllChats, allChats, selectedChat } = useChat();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const { user, logout } = useAuth();
   const [isProfileOpen, setIsProfileOpen] = useState(false);

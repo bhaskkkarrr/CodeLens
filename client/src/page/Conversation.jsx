@@ -2,20 +2,22 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { FaRobot, FaPaperPlane } from "react-icons/fa6";
 import { useParams } from "react-router";
-import { useRAG } from "../context/RAGContext";
+import { useChat } from "../context/ChatContext";
 import ChatBox from "../components/ChatBox";
 import { BiLoaderAlt } from "react-icons/bi";
 import QuestionsSidebar from "../components/QuestionsSidebar";
 
 const Conversation = () => {
   const { getConversation, selectedChat, ask_question, selectedChatMessages } =
-    useRAG();
+    useChat();
   const [question, setQuestion] = useState("");
   const { conversationId } = useParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const handleGetConversation = async () => {
-    await getConversation(conversationId);
-  };
+
+  // const handleGetConversation = async () => {
+  //   await getConversation(conversationId);
+  // };
+
   const chatContainerRef = useRef(null);
 
   useEffect(() => {
@@ -26,19 +28,19 @@ const Conversation = () => {
     }
   }, [selectedChatMessages]);
 
-  useEffect(() => {
-    handleGetConversation();
-  }, [conversationId]);
+  // useEffect(() => {
+  //   handleGetConversation();
+  // }, [conversationId]);
 
   const handleAsk = async () => {
-    try {
-      setIsSubmitting(true);
-      if (!question.trim()) return;
-      await ask_question(question);
-    } finally {
-      setIsSubmitting(false);
-      setQuestion("");
-    }
+    // try {
+    //   setIsSubmitting(true);
+    //   if (!question.trim()) return;
+    //   await ask_question(question);
+    // } finally {
+    //   setIsSubmitting(false);
+    //   setQuestion("");
+    // }
   };
 
   return (
@@ -115,9 +117,8 @@ const Conversation = () => {
                   }
                 }}
                 rows={3}
-                placeholder={`Ask about ${
-                  selectedChat?.title || "your repository"
-                }...`}
+                placeholder={`Ask about ${selectedChat?.title || "your repository"
+                  }...`}
                 className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 sm:text-lg text-sm  leading-6 text-hunter-green-950 outline-none placeholder:text-hunter-green-500"
               />
 

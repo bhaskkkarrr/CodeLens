@@ -43,11 +43,6 @@ const conversationSchema = new mongoose.Schema(
       type: String,
       required: [true, "Github repository Id is requried"],
     },
-    chatCode: {
-      type: String,
-      required: [true, "Chat code is required"],
-      unique: [true, "Chat code should be required"],
-    },
     messages: [messageSchema],
   },
   { timestamps: true },
