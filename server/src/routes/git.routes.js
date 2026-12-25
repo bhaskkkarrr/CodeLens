@@ -13,5 +13,6 @@ githubRouter.get(
 );
 
 githubRouter.post("/clone", isVerified, githubToken, gitControllers.cloneRepository)
+githubRouter.get("/my-repos", isVerified, gitControllers.myrepositories)
 
 export default githubRouter;

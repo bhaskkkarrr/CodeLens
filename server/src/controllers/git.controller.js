@@ -4,9 +4,9 @@ import RepositoryModel from "../models/githubRepository.model.js";
 import config from "../config/config.js";
 import Conversation from "../models/conversations.model.js";
 import { repoCloneQueue } from "../queues/repository.queue.js";
-export const getAllRepositories = async (req, res) => {
-  const access_token = req.githubAccessToken;
 
+export const getAllRepositories = async (req, res) => {
+  const access_token = req.githubAccessToken
   try {
     const cacheKey = `github:repositories:${req.user._id}`;
     const cacheValue = await redisClient.get(cacheKey);
@@ -17,11 +17,13 @@ export const getAllRepositories = async (req, res) => {
         repositories: JSON.parse(cacheValue),
       });
     }
+
     const response = await axios.get("https://api.github.com/user/repos", {
       headers: {
         Authorization: `Bearer ${access_token}`,
       },
     });
+
     const repositories = response.data.map((repo) => ({
       id: repo.id,
       name: repo.name,
@@ -39,11 +41,15 @@ export const getAllRepositories = async (req, res) => {
         avatarUrl: repo.owner.avatar_url,
       },
     }));
+
     await redisClient.set(cacheKey, JSON.stringify(repositories));
+    await redisClient.expire(cacheKey, 300);
+
     return res.status(200).json({
       success: true,
       repositories,
     });
+
   } catch (error) {
     return res.status(500).json({
       success: false,
@@ -77,27 +83,10 @@ export const cloneRepository = async (req, res) => {
     });
 
     if (repo) {
-      let conversation = await Conversation.findOne({
-        userId: user._id,
-        repositoryId: repo._id,
-      });
-
-      if (!conversation) {
-        conversation = await Conversation.create({
-          userId: user._id,
-          repositoryId: repo._id,
-          chatCode: crypto.randomUUID(),
-          title: repo.githubName,
-          githubRepoId: repo.githubRepoId,
-          messages: [],
-        });
-      }
-
       return res.status(200).json({
         success: true,
         message: "Repository already cloned",
-        repoId: repo.githubRepoId,
-        conversation,
+        repository: { repoId: repo.githubRepoId, name: repo.githubName, status: repo.status },
       });
     }
 
@@ -148,6 +137,9 @@ export const cloneRepository = async (req, res) => {
       })
     }
 
+
+    await redisClient.del(`github:myrepositories:${user._id}`)
+
     const job = await repoCloneQueue.add(
       'ingest-repo', {
       repositoryId: newRepository._id
@@ -177,3 +169,52 @@ export const cloneRepository = async (req, res) => {
     });
   }
 };
+
+export const myrepositories = async (req, res) => {
+  try {
+    const user = req.user
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "No user found"
+      })
+    }
+    console.log("User", user)
+
+    const cacheKey = `github:myrepositories:${req.user._id}`
+    const cacheValue = await redisClient.get(cacheKey)
+    if (cacheValue) {
+      console.log("My repositories cached")
+      return res.status(200).json({
+        success: true,
+        message: "My repositories cached",
+        repositories: JSON.parse(cacheValue)
+      })
+    }
+
+    const repositories = await RepositoryModel.find({ userId: user._id }).select(" -__v  -updatedAt")
+
+    if (repositories.length == 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No repositories imported yet"
+      })
+    }
+
+    await redisClient.set(cacheKey, JSON.stringify(repositories))
+
+    return res.status(200).json({
+      success: true,
+      repositories,
+      message: "Repositories fetched successfully"
+    })
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "server error while fetching my repositories",
+      error
+    })
+  }
+
+}

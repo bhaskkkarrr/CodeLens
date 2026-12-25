@@ -1,6 +1,5 @@
 import User from "../models/user.model.js";
 import Session from "../models/session.model.js";
-import OTP from "../models/otp.model.js";
 import RepositoryModel from "../models/githubRepository.model.js";
 import Conversation from "../models/conversations.model.js";
 import GithubConnection from "../models/githubConnection.model.js";
@@ -412,7 +411,6 @@ export const deleteAccount = async (req, res) => {
 
     await GithubConnection.deleteMany({ userId: user._id });
     await Conversation.deleteMany({ userId: user._id });
-    await OTP.deleteMany({ userId: user._id });
     await RepositoryModel.deleteMany({ userId: user._id });
     await Session.deleteMany({ userId: user._id });
 

@@ -1,6 +1,6 @@
 import { Worker } from "bullmq";
 import RepositoryModel from "../models/githubRepository.model.js";
-import { bullRedisConnection } from "../config/redisClient.js";
+import { bullRedisConnection, redisClient } from "../config/redisClient.js";
 import config from "../config/config.js";
 import axios from "axios";
 
@@ -41,7 +41,8 @@ const worker = new Worker('repo-clone', async (job) => {
       repository.status = "completed"
       repository.indexingProgress = 100
       await repository.save()
-      
+      await redisClient.del(`github:myrepositories:${repository.userId}`)
+
     } catch (error) {
       console.log("REPOSITORY PROCESSING ERROR:", error.message);
 

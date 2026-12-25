@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useNavigate } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 import Home from "./page/Home";
 import Login from "./page/Login";
 import { Toaster } from "react-hot-toast";
@@ -11,6 +11,7 @@ import { FullScreenLoader } from "./components/Loaders";
 import Settings from "./page/Settings";
 import Repositories from "./page/Repositories";
 import Conversation from "./page/Conversation";
+import MyRepositories from "./page/MyRepositories";
 const App = () => {
   const { token, isAuthenticating } = useAuth();
 
@@ -47,6 +48,7 @@ const App = () => {
           <Route element={<DashboardLayout />}>
             <Route path="/repositories" element={<Repositories />} />
             <Route path="/c/:conversationId" element={<Conversation />} />
+            <Route path="/myrepositories" element={<MyRepositories />} />
             <Route path="/settings" element={<Settings />} />
           </Route>
         )}

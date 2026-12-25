@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { IoMdSettings, IoMdClose, IoMdMenu } from "react-icons/io";
+import { BsFillDatabaseFill } from "react-icons/bs";
 
-import { AiFillHome } from "react-icons/ai";
 import { GoRepoForked } from "react-icons/go";
 import { FaUser, FaChevronUp } from "react-icons/fa";
 import { FiChevronRight } from "react-icons/fi";
@@ -13,19 +13,25 @@ import { useLocation, useNavigate } from "react-router";
 import { useRAG } from "../context/RAGContext";
 import { useAuth } from "../context/AuthContext";
 
-const pages = [
-  {
-    id: "repositories",
-    name: "Repositories",
-    url: "/repositories",
-    icon: <GoRepoForked />,
-  },
-  {
-    id: "setting",
-    name: "Settings",
-    url: "/settings",
-    icon: <IoMdSettings />,
-  },
+const pages = [{
+  id: "savedrepository",
+  name: "My Repositories",
+  url: "/myrepositories",
+  icon: <BsFillDatabaseFill />,
+},
+{
+  id: "repositories",
+  name: "Repositories",
+  url: "/repositories",
+  icon: <GoRepoForked />,
+},
+
+{
+  id: "setting",
+  name: "Settings",
+  url: "/settings",
+  icon: <IoMdSettings />,
+},
 ];
 
 const SideBar = () => {
@@ -110,10 +116,9 @@ const SideBar = () => {
           shadow-xl shadow-norway-950/10
           transition-transform duration-300 ease-out
           lg:sticky lg:z-30 lg:block lg:translate-x-0 lg:shadow-none
-          ${
-            isMobileOpen
-              ? "translate-x-0"
-              : "-translate-x-full lg:translate-x-0"
+          ${isMobileOpen
+            ? "translate-x-0"
+            : "-translate-x-full lg:translate-x-0"
           }
         `}
       >
@@ -177,10 +182,9 @@ const SideBar = () => {
                         rounded-2xl px-3 py-3
                         text-left text-sm font-medium
                         transition-all duration-200
-                        ${
-                          isActive
-                            ? "bg-hunter-green-600 text-norway-50 shadow-md shadow-hunter-green-900/10"
-                            : "text-norway-800 hover:bg-hunter-green-200/70 hover:text-norway-950"
+                        ${isActive
+                          ? "bg-hunter-green-600 text-norway-50 shadow-md shadow-hunter-green-900/10"
+                          : "text-norway-800 hover:bg-hunter-green-200/70 hover:text-norway-950"
                         }
                       `}
                     >
@@ -190,10 +194,9 @@ const SideBar = () => {
                           flex h-9 w-9 shrink-0 items-center justify-center
                           rounded-xl text-lg
                           transition-colors
-                          ${
-                            isActive
-                              ? "bg-hunter-green-500/50 text-norway-50"
-                              : "bg-hunter-green-100 text-hunter-green-700 group-hover:bg-hunter-green-200"
+                          ${isActive
+                            ? "bg-hunter-green-500/50 text-norway-50"
+                            : "bg-hunter-green-100 text-hunter-green-700 group-hover:bg-hunter-green-200"
                           }
                         `}
                       >
@@ -349,9 +352,8 @@ const SideBar = () => {
 
               <FaChevronUp
                 size={12}
-                className={`shrink-0 text-norway-600 transition-transform duration-200 ${
-                  isProfileOpen ? "rotate-180" : "group-hover:-translate-y-0.5"
-                }`}
+                className={`shrink-0 text-norway-600 transition-transform duration-200 ${isProfileOpen ? "rotate-180" : "group-hover:-translate-y-0.5"
+                  }`}
               />
             </button>
           </div>

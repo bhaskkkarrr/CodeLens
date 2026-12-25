@@ -12,6 +12,8 @@ export const GithubProvider = ({ children }) => {
   const [isImportingRepository, setIsImportingRepository] = useState(false);
   const [selectedRepository, setSelectedRepository] = useState(null);
   const [repositories, setRepositories] = useState(null);
+  const [gettingMyRepos, setGettingMyRepos] = useState(false)
+  const [myRepositories, setMyRepositories] = useState(null)
   const navigate = useNavigate();
 
   const getAllRepositories = async () => {
@@ -38,10 +40,8 @@ export const GithubProvider = ({ children }) => {
   };
 
   const repositoryImport = async (repo) => {
-    console.log("Selected Repo", repo);
     try {
       setIsImportingRepository(true);
-
       const res = await axiosInstance.post(
         "/api/git/clone",
         {
@@ -54,10 +54,8 @@ export const GithubProvider = ({ children }) => {
         },
       );
       if (res.data.success) {
-        console.log(res.data)
-        // toast.success("Repository selected");
-        // navigate(`/c/${res.data.conversation.chatCode}`)
-        // setSelectedRepository(repo);
+        toast.success(res.data.message);
+        navigate(`/myrepositories`)
         return {
           success: true,
         };
@@ -79,15 +77,43 @@ export const GithubProvider = ({ children }) => {
     }
   };
 
+  const getMyRepositories = async () => {
+    try {
+      setGettingMyRepos(true)
+      const res = await axiosInstance.get('/api/git/my-repos', { headers: { Authorization: `Bearer ${token}` } })
+      if (res.data.success) {
+        console.log(res.data)
+        setMyRepositories(res.data.repositories)
+      }
+    } catch (error) {
+      console.error("Getting my repositories error:", error);
+
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Something went wrong";
+
+      toast.error(message);
+      return {
+        success: false,
+      };
+    } finally {
+      setGettingMyRepos(false);
+    }
+  }
+
   return (
     <GithubContext.Provider
       value={{
         getAllRepositories,
         repositoryImport,
+        getMyRepositories,
+        gettingMyRepos,
+        myRepositories,
         isGettingRepos,
         isImportingRepository,
         repositories,
-        selectedRepository,
+        // selectedRepository,
       }}
     >
       {children}
