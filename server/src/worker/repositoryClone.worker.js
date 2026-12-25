@@ -38,6 +38,10 @@ const worker = new Worker('repo-clone', async (job) => {
       if (!aiResponse.data.success) {
         throw new Error(aiResponse.data.message || "Error while ingesting the repository")
       }
+      repository.status = "completed"
+      repository.indexingProgress = 100
+      await repository.save()
+      
     } catch (error) {
       console.log("REPOSITORY PROCESSING ERROR:", error.message);
 
